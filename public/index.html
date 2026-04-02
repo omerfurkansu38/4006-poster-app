@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>4006 Poster Oluşturucu</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            margin: 0;
+            height: 100vh;
+            background: #2d3748;
+            overflow: hidden;
+        }
+
+        #form-container {
+            width: 480px;
+            background: #fff;
+            padding: 25px;
+            overflow-y: auto;
+            box-shadow: 5px 0 20px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #form-container h3 {
+            color: #1a365d;
+            border-bottom: 4px solid #e53e3e;
+            padding-bottom: 10px;
+            margin-top: 0;
+            text-transform: uppercase;
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        #form-container label {
+            display: block;
+            font-size: 13px;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 5px;
+            margin-top: 15px;
+            text-transform: uppercase;
+        }
+
+        .label-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .import-btn {
+            font-size: 11px;
+            font-weight: bold;
+            color: #fff;
+            background: #e53e3e;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: none;
+        }
+
+        .import-btn:hover {
+            background: #c53030;
+        }
+
+        #form-container input[type="text"],
+        #form-container textarea {
+            width: 100%;
+            padding: 14px;
+            box-sizing: border-box;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.3s;
+            background: #f7fafc;
+            color: #000;
+            font-weight: bold;
+        }
+
+        #form-container input[type="text"]:focus,
+        #form-container textarea:focus {
+            border-color: #2b6cb0;
+            background: #ffffff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.1);
+        }
+
+        #form-container input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #f7fafc;
+            cursor: pointer;
+        }
+
+        #form-container textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .limit-warning {
+            border-color: #e53e3e !important;
+            background: #fff5f5 !important;
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2) !important;
+        }
+
+        .warning-msg {
+            color: #e53e3e;
+            font-size: 12px;
+            float: right;
+            display: none;
+            text-transform: none;
+            font-weight: bold;
+            letter-spacing: 0;
+        }
+
+        #form-container button.submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #2b6cb0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 900;
+            font-size: 18px;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            letter-spacing: 1px;
+        }
+
+        #form-container button.submit-btn:hover {
+            background: #1a365d;
+        }
+
+        #form-container button.submit-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            margin-top: 15px;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            position: sticky;
+            top: -5px;
+            z-index: 100;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .toolbar button {
+            background: #fff;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            padding: 5px 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            color: #2d3748;
+            transition: 0.2s;
+        }
+
+        .toolbar button:hover {
+            background: #e2e8f0;
+        }
+
+        #preview-container {
+            flex: 1;
+            display: flex;
+            overflow: auto;
+            padding: 40px;
+            background: #1a202c;
+        }
+
+        #poster-wrapper {
+            width: 1020px;
+            height: 480px;
+            flex-shrink: 0;
+            margin: auto;
+            position: relative;
+        }
+
+        #poster {
+            display: flex;
+            width: 1700px;
+            height: 800px;
+            background-color: #f8fafc;
+            background-image: url("data:image/svg+xml,%3Csvg width='300' height='300' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%231a365d' fill='none' stroke-width='2' stroke-opacity='0.08'%3E%3Cg transform='translate(40, 40) scale(0.8)'%3E%3Cellipse cx='50' cy='50' rx='40' ry='15' transform='rotate(30 50 50)'/%3E%3Cellipse cx='50' cy='50' rx='40' ry='15' transform='rotate(90 50 50)'/%3E%3Cellipse cx='50' cy='50' rx='40' ry='15' transform='rotate(150 50 50)'/%3E%3Ccircle cx='50' cy='50' r='6' fill='%231a365d' fill-opacity='0.08'/%3E%3C/g%3E%3Cg transform='translate(180, 50) scale(0.8)'%3E%3Cline x1='20' y1='20' x2='50' y2='50'/%3E%3Cline x1='50' y1='50' x2='90' y2='40'/%3E%3Cline x1='50' y1='50' x2='60' y2='90'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%231a365d' fill-opacity='0.08'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%231a365d' fill-opacity='0.08'/%3E%3Ccircle cx='90' cy='40' r='8' fill='%231a365d' fill-opacity='0.08'/%3E%3Ccircle cx='60' cy='90' r='8' fill='%231a365d' fill-opacity='0.08'/%3E%3C/g%3E%3Cg transform='translate(100, 180) scale(0.6)'%3E%3Cpath d='M0 0 Q 30 30 0 60 Q -30 90 0 120' /%3E%3Cpath d='M40 0 Q 10 30 40 60 Q 70 90 40 120' /%3E%3Cline x1='10' y1='15' x2='30' y2='15'/%3E%3Cline x1='-5' y1='30' x2='45' y2='30'/%3E%3Cline x1='-10' y1='45' x2='50' y2='45'/%3E%3Cline x1='0' y1='60' x2='40' y2='60'/%3E%3Cline x1='15' y1='75' x2='25' y2='75'/%3E%3Cline x1='-5' y1='90' x2='45' y2='90'/%3E%3Cline x1='10' y1='105' x2='30' y2='105'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            transform: scale(0.60);
+            transform-origin: top left;
+            color: #000;
+        }
+
+        .panel {
+            height: 800px;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-left,
+        .panel-right {
+            width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .panel-center {
+            width: 700px;
+            border-left: 8px solid #1a365d;
+            border-right: 8px solid #1a365d;
+            background: rgba(240, 244, 248, 0.95);
+            padding: 25px 35px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 12px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            border-top: 10px solid #e53e3e;
+            flex-shrink: 0;
+        }
+
+        .header-text {
+            flex: 1;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .header-text h2 {
+            font-size: 23px;
+            margin: 0 0 5px 0;
+            font-weight: 900;
+            color: #0a2342;
+            letter-spacing: 1px;
+        }
+
+        .header-text p {
+            font-size: 18px;
+            margin: 0;
+            font-weight: 900;
+            color: #d32f2f;
+        }
+
+        .logo-container-preview {
+            width: 75px;
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-container-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .title-box {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 15px;
+            background: linear-gradient(135deg, #0a2342 0%, #1a365d 100%);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(10, 35, 66, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 45px;
+            border-bottom: 8px solid #e53e3e;
+            flex-shrink: 0;
+        }
+
+        .title-box h1 {
+            font-size: 18px;
+            margin: 0;
+            text-transform: uppercase;
+            font-weight: 900;
+            line-height: 1.3;
+            text-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .info-grid {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.08);
+            border-left: 8px solid #e53e3e;
+            flex-shrink: 0;
+        }
+
+        .info-item {
+            flex: 1;
+            text-align: center;
+            border-right: 2px dashed #cbd5e0;
+        }
+
+        .info-item:last-child {
+            border-right: none;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 10px;
+            color: #000000;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: 900;
+        }
+
+        .info-item span {
+            font-size: 12px;
+            color: #0a2342;
+            font-weight: 900;
+        }
+
+        .section {
+            background: #ffffff;
+            margin-bottom: 12px;
+            padding: 0;
+            padding-bottom: 15px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .section h3 {
+            background: linear-gradient(90deg, #0a2342 0%, #1a365d 100%);
+            color: #ffffff;
+            font-size: 15px;
+            margin: 0 0 12px 0;
+            padding: 12px 15px;
+            border-bottom: 4px solid #e53e3e;
+            text-transform: uppercase;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section h3 svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .section p {
+            padding: 0 15px;
+            font-size: 11px;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            line-height: 1.4;
+            color: #000;
+            text-align: justify;
+            font-weight: bold;
+        }
+
+        .visual-area {
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            flex: 1 1 0;
+            min-height: 0;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            margin: 0 15px;
+        }
+
+        .team-box {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: auto;
+            flex-shrink: 0;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-bottom: 6px solid #ecc94b;
+        }
+
+        .team-box .team-title {
+            font-size: 12px;
+            color: #cbd5e0;
+            text-transform: uppercase;
+            font-weight: 900;
+            display: block;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .team-box .team-names {
+            font-size: 16px;
+            font-weight: 900;
+            display: block;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+
+        .team-box .advisor {
+            font-size: 13px;
+            color: #ecc94b;
+            font-weight: 900;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="form-container">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>Proje Bilgileri</h3>
+            <button type="button" class="import-btn" style="background:#718096;" onclick="clearAllData()">Tümünü
+                Sil</button>
+        </div>
+
+        <div class="label-header" style="margin-top: 10px;">
+            <label style="margin: 0;">Sol Logo (TÜBİTAK)</label>
+            <button type="button" class="import-btn" onclick="importLogo(event, 'left')">Sistemden Yükle</button>
+        </div>
+        <input type="file" id="i-logo-left" accept="image/*" onchange="handleLogoUpload(this, 'left')"
+            style="margin-bottom: 15px; margin-top: 5px;">
+
+        <div class="label-header">
+            <label style="margin: 0;">Sağ Logo (Okul)</label>
+            <button type="button" class="import-btn" onclick="importLogo(event, 'right')">Sistemden Yükle</button>
+        </div>
+        <input type="file" id="i-logo-right" accept="image/*" onchange="handleLogoUpload(this, 'right')"
+            style="margin-bottom: 5px; margin-top: 5px;">
+
+        <div class="toolbar">
+            <button type="button" onclick="formatText('b')" title="Kalın (Bold)"><b>K</b></button>
+            <button type="button" onclick="formatText('i')" title="İtalik (Italic)"><i>İ</i></button>
+            <span style="font-size: 12px; color: #718096; margin-left: 10px; align-self: center;">Metni seçip butonlara
+                tıklayın.</span>
+        </div>
+
+        <label>Kurum <span class="warning-msg" id="w-kurum">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-kurum" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Proje Başlığı <span class="warning-msg" id="w-baslik">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-baslik" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Proje Türü <span class="warning-msg" id="w-turu">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-turu" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Ana Alan <span class="warning-msg" id="w-alani">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-alani" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Tematik Konu <span class="warning-msg" id="w-tematik">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-tematik" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Problem / Araştırma Sorusu <span class="warning-msg" id="w-problem">⚠️ Sığmıyor</span></label>
+        <textarea id="i-problem" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <label>Hipotez <span class="warning-msg" id="w-hipotez">⚠️ Sığmıyor</span></label>
+        <textarea id="i-hipotez" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <label>Özet <span class="warning-msg" id="w-ozet">⚠️ Sığmıyor</span></label>
+        <textarea id="i-ozet" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <label>Amaç <span class="warning-msg" id="w-amac">⚠️ Sığmıyor</span></label>
+        <textarea id="i-amac" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <label>Yöntem <span class="warning-msg" id="w-yontem">⚠️ Sığmıyor</span></label>
+        <textarea id="i-yontem" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <label>Bulgular Metni (İsteğe Bağlı) <span class="warning-msg" id="w-bulgular">⚠️ Sığmıyor</span></label>
+        <textarea id="i-bulgular" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <div class="label-header" style="margin-top: 15px;">
+            <label style="margin: 0;">Bulgular İçin Görseller (Çoklu Seçim)</label>
+            <button type="button" class="import-btn" style="background:#718096;"
+                onclick="clearVisuals()">Temizle</button>
+        </div>
+        <input type="file" id="i-gorseller" accept="image/*" multiple onchange="handleVisualsUpload(this)"
+            onfocus="setActiveField(this)" style="margin-bottom: 5px; margin-top: 5px;">
+
+        <div id="visuals-thumbnail-container" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px;">
+        </div>
+
+        <label>Sonuç ve Tartışma <span class="warning-msg" id="w-sonuc">⚠️ Sığmıyor</span></label>
+        <textarea id="i-sonuc" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <label>Proje Ekibi (Öğrenciler) <span class="warning-msg" id="w-ekip">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-ekip" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Danışman Öğretmen <span class="warning-msg" id="w-danisman">⚠️ Sığmıyor</span></label>
+        <input type="text" id="i-danisman" oninput="update()" onfocus="setActiveField(this)">
+
+        <label>Kaynaklar <span class="warning-msg" id="w-kaynaklar">⚠️ Sığmıyor</span></label>
+        <textarea id="i-kaynaklar" oninput="update()" onfocus="setActiveField(this)"></textarea>
+
+        <button class="submit-btn" onclick="generatePDF()">PDF OLARAK İNDİR</button>
+
+        <div
+            style="margin-top: 20px; text-align: center; font-size: 12px; color: #718096; border-top: 1px solid #e2e8f0; padding-top: 15px;">
+            <strong>Ömer Furkan SU</strong><br>
+            Ercan Akın Fen Lisesi<br>Bilgisayar ve Öğretim Teknolojileri Öğretmeni
+        </div>
+    </div>
+
+    <div id="preview-container">
+        <div id="poster-wrapper">
+            <div id="poster">
+                <div class="panel panel-left" id="preview-left">
+                    <div class="section">
+                        <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg> Özet</h3>
+                        <p id="p-ozet"></p>
+                    </div>
+                    <div class="section">
+                        <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <circle cx="12" cy="12" r="6"></circle>
+                                <circle cx="12" cy="12" r="2"></circle>
+                            </svg> Amaç</h3>
+                        <p id="p-amac"></p>
+                    </div>
+                    <div class="section">
+                        <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path
+                                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                </path>
+                            </svg> Yöntem</h3>
+                        <p id="p-yontem"></p>
+                    </div>
+                </div>
+
+                <div class="panel panel-center" id="preview-center">
+                    <div class="header-box">
+                        <div class="logo-container-preview">
+                            <img id="preview-logo-left" src="">
+                        </div>
+                        <div class="header-text">
+                            <h2 id="p-kurum">KURUM ADI</h2>
+                            <p>TÜBİTAK 4006 BİLİM FUARI</p>
+                        </div>
+                        <div class="logo-container-preview">
+                            <img id="preview-logo-right" src="">
+                        </div>
+                    </div>
+
+                    <div class="title-box">
+                        <h1 id="p-baslik">PROJE BAŞLIĞI</h1>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <strong>Proje Türü</strong>
+                            <span id="p-turu">-</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Ana Alanı</strong>
+                            <span id="p-alani">-</span>
+                        </div>
+                        <div class="info-item">
+                            <strong>Tematik Konusu</strong>
+                            <span id="p-tematik">-</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-bottom: 15px; flex-shrink: 0;">
+                        <div class="section" style="flex: 1; margin-bottom: 0;">
+                            <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg> Problem / Araştırma Sorusu</h3>
+                            <p id="p-problem"></p>
+                        </div>
+                        <div class="section" style="flex: 1; margin-bottom: 0;">
+                            <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 18h6"></path>
+                                    <path d="M10 22h4"></path>
+                                    <path
+                                        d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 12 3a4.65 4.65 0 0 0-4.5 4.5c0 1.14.6 2.02 1.41 2.5.76.76 1.23 1.52 1.41 2.5">
+                                    </path>
+                                </svg> Hipotez</h3>
+                            <p id="p-hipotez"></p>
+                        </div>
+                    </div>
+
+                    <div class="section"
+                        style="flex: 1 1 0; min-height: 0; display:flex; flex-direction:column; margin-bottom: 0; overflow: hidden;"
+                        id="p-bulgular-section">
+                        <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"></line>
+                                <line x1="12" y1="20" x2="12" y2="4"></line>
+                                <line x1="6" y1="20" x2="6" y2="14"></line>
+                            </svg> Bulgular ve Görseller</h3>
+                        <div style="flex-shrink: 0; position: relative; z-index: 2; padding: 0 15px;">
+                            <p id="p-bulgular" style="margin: 0; padding: 0;"></p>
+                        </div>
+                        <div class="visual-area" id="p-visual-area"></div>
+                    </div>
+                </div>
+
+                <div class="panel panel-right" id="preview-right">
+                    <div class="section">
+                        <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg> Sonuç ve Tartışma</h3>
+                        <p id="p-sonuc"></p>
+                    </div>
+                    <div class="section">
+                        <h3><svg class="h-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                            </svg> Kaynaklar</h3>
+                        <p id="p-kaynaklar"></p>
+                    </div>
+
+                    <div class="team-box">
+                        <span class="team-title">Proje Ekibi</span>
+                        <span class="team-names" id="p-ekip">-</span>
+                        <span class="advisor" id="p-danisman">Danışman Öğretmen: -</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeField = null;
+        let logoLeftBase64 = '';
+        let logoRightBase64 = '';
+        let gorsellerBase64 = [];
+
+        const fieldsToSave = [
+            'i-kurum', 'i-baslik', 'i-turu', 'i-alani', 'i-tematik',
+            'i-problem', 'i-hipotez', 'i-ozet', 'i-amac', 'i-yontem',
+            'i-bulgular', 'i-sonuc', 'i-ekip', 'i-danisman', 'i-kaynaklar'
+        ];
+
+        window.onload = () => {
+            fieldsToSave.forEach(id => {
+                const savedValue = localStorage.getItem(id);
+                const element = document.getElementById(id);
+                if (savedValue && element) {
+                    element.value = savedValue;
+                }
+            });
+            update();
+        };
+
+        function setActiveField(element) {
+            activeField = element;
+        }
+
+        function handleVisualsUpload(input) {
+            const files = input.files;
+            if (!files.length) return;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    gorsellerBase64.push(e.target.result);
+                    updateVisualsThumbnail();
+                    update();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearVisuals() {
+            gorsellerBase64 = [];
+            document.getElementById('i-gorseller').value = "";
+            updateVisualsThumbnail();
+            update();
+        }
+
+        function clearAllData() {
+            if (confirm("Tüm yazdıklarınızı silmek istediğinize emin misiniz?")) {
+                fieldsToSave.forEach(id => {
+                    const el = document.getElementById(id);
+                    el.value = "";
+                    localStorage.removeItem(id);
+                });
+                clearVisuals();
+                logoLeftBase64 = '';
+                logoRightBase64 = '';
+                document.getElementById('preview-logo-left').style.display = 'none';
+                document.getElementById('preview-logo-right').style.display = 'none';
+                document.getElementById('i-logo-left').value = "";
+                document.getElementById('i-logo-right').value = "";
+                update();
+            }
+        }
+
+        function updateVisualsThumbnail() {
+            const container = document.getElementById('visuals-thumbnail-container');
+            container.innerHTML = '';
+            gorsellerBase64.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.style.width = '40px';
+                img.style.height = '40px';
+                img.style.objectFit = 'cover';
+                img.style.borderRadius = '4px';
+                img.style.border = '1px solid #cbd5e0';
+                container.appendChild(img);
+            });
+        }
+
+        async function importLogo(event, side) {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Yükleniyor...";
+            btn.disabled = true;
+
+            const url = side === 'left' ? '/logolar/tubitak.png' : '/logolar/okullogo.png';
+            const cacheBuster = '?t=' + new Date().getTime();
+
+            try {
+                const response = await fetch(url + cacheBuster);
+                if (!response.ok) throw new Error("Logo bulunamadı");
+
+                const blob = await response.blob();
+                const reader = new FileReader();
+
+                reader.onloadend = () => {
+                    if (side === 'left') {
+                        logoLeftBase64 = reader.result;
+                        const previewImg = document.getElementById('preview-logo-left');
+                        previewImg.src = logoLeftBase64;
+                        previewImg.style.display = 'block';
+                    } else {
+                        logoRightBase64 = reader.result;
+                        const previewImg = document.getElementById('preview-logo-right');
+                        previewImg.src = logoRightBase64;
+                        previewImg.style.display = 'block';
+                    }
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                };
+                reader.readAsDataURL(blob);
+            } catch (error) {
+                alert('Logo yüklenemedi. Lütfen "logolar" klasörünü ve dosyaların varlığını kontrol edip sunucuyu (Node.js) yeniden başlatın.');
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        function handleLogoUpload(input, side) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    if (side === 'left') {
+                        logoLeftBase64 = e.target.result;
+                        const img = document.getElementById('preview-logo-left');
+                        img.src = logoLeftBase64;
+                        img.style.display = 'block';
+                    } else {
+                        logoRightBase64 = e.target.result;
+                        const img = document.getElementById('preview-logo-right');
+                        img.src = logoRightBase64;
+                        img.style.display = 'block';
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function formatText(tag) {
+            if (!activeField) {
+                alert("Lütfen önce biçimlendirmek istediğiniz metni seçin.");
+                return;
+            }
+            const start = activeField.selectionStart;
+            const end = activeField.selectionEnd;
+            const text = activeField.value;
+
+            if (start === end) {
+                alert("Lütfen bir metin seçin.");
+                return;
+            }
+
+            const selectedText = text.substring(start, end);
+            const replacement = '<' + tag + '>' + selectedText + '</' + tag + '>';
+            activeField.value = text.substring(0, start) + replacement + text.substring(end);
+
+            update();
+        }
+
+        function parseHTML(text) {
+            if (!text) return '';
+            return text.replace(/\\n/g, '<br>');
+        }
+
+        function checkOverflow() {
+            const leftPanel = document.getElementById('preview-left');
+            const centerPanel = document.getElementById('preview-center');
+            const rightPanel = document.getElementById('preview-right');
+
+            const check = (panel, inputs) => {
+                const isOverflowing = panel.scrollHeight > panel.clientHeight;
+                inputs.forEach(id => {
+                    const el = document.getElementById(id);
+                    const warningMsg = document.getElementById('w-' + id.substring(2));
+                    if (el) {
+                        if (isOverflowing) {
+                            el.classList.add('limit-warning');
+                            if (warningMsg) warningMsg.style.display = 'inline';
+                        } else {
+                            el.classList.remove('limit-warning');
+                            if (warningMsg) warningMsg.style.display = 'none';
+                        }
+                    }
+                });
+            };
+
+            setTimeout(() => {
+                check(leftPanel, ['i-ozet', 'i-amac', 'i-yontem']);
+                check(centerPanel, ['i-kurum', 'i-baslik', 'i-turu', 'i-alani', 'i-tematik', 'i-problem', 'i-hipotez', 'i-bulgular']);
+                check(rightPanel, ['i-sonuc', 'i-kaynaklar', 'i-ekip', 'i-danisman']);
+            }, 50);
+        }
+
+        function update() {
+            fieldsToSave.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    localStorage.setItem(id, element.value);
+                }
+            });
+
+            document.getElementById('p-kurum').innerHTML = parseHTML(document.getElementById('i-kurum').value) || 'KURUM ADI';
+            document.getElementById('p-baslik').innerHTML = parseHTML(document.getElementById('i-baslik').value) || 'PROJE BAŞLIĞI';
+            document.getElementById('p-turu').innerHTML = parseHTML(document.getElementById('i-turu').value) || '-';
+            document.getElementById('p-alani').innerHTML = parseHTML(document.getElementById('i-alani').value) || '-';
+            document.getElementById('p-tematik').innerHTML = parseHTML(document.getElementById('i-tematik').value) || '-';
+            document.getElementById('p-problem').innerHTML = parseHTML(document.getElementById('i-problem').value);
+            document.getElementById('p-hipotez').innerHTML = parseHTML(document.getElementById('i-hipotez').value);
+            document.getElementById('p-ozet').innerHTML = parseHTML(document.getElementById('i-ozet').value);
+            document.getElementById('p-amac').innerHTML = parseHTML(document.getElementById('i-amac').value);
+            document.getElementById('p-yontem').innerHTML = parseHTML(document.getElementById('i-yontem').value);
+            document.getElementById('p-sonuc').innerHTML = parseHTML(document.getElementById('i-sonuc').value);
+            document.getElementById('p-kaynaklar').innerHTML = parseHTML(document.getElementById('i-kaynaklar').value);
+            document.getElementById('p-ekip').innerHTML = parseHTML(document.getElementById('i-ekip').value) || '-';
+
+            const danismanVal = document.getElementById('i-danisman').value;
+            document.getElementById('p-danisman').innerHTML = 'Danışman Öğretmen: ' + parseHTML(danismanVal || '-');
+
+            const bulgularText = document.getElementById('i-bulgular').value;
+            const pBulgular = document.getElementById('p-bulgular');
+            pBulgular.innerHTML = parseHTML(bulgularText);
+
+            if (bulgularText.trim() !== '') {
+                pBulgular.parentElement.style.marginBottom = '15px';
+            } else {
+                pBulgular.parentElement.style.marginBottom = '0';
+            }
+
+            const visualArea = document.getElementById('p-visual-area');
+            if (gorsellerBase64.length > 0) {
+                visualArea.style.border = "none";
+                visualArea.style.background = "transparent";
+
+                const imgCount = gorsellerBase64.length;
+                let gridCss = '';
+                if (imgCount === 1) {
+                    gridCss = 'grid-template-columns: 1fr; grid-template-rows: 1fr;';
+                } else if (imgCount === 2) {
+                    gridCss = 'grid-template-columns: 1fr 1fr; grid-template-rows: 1fr;';
+                } else {
+                    gridCss = 'grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;';
+                }
+
+                visualArea.innerHTML = `<div style="display: grid; ${gridCss} gap: 15px; width: 100%; height: 100%;">
+            ${gorsellerBase64.map(src => `<div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden;"><img src="${src}" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);"></div>`).join('')}
+        </div>`;
+            } else {
+                visualArea.style.border = "none";
+                visualArea.style.background = "transparent";
+                visualArea.innerHTML = ``;
+            }
+
+            checkOverflow();
+        }
+
+        async function generatePDF() {
+            const btn = document.querySelector('.submit-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "LÜTFEN BEKLEYİN...";
+            btn.disabled = true;
+
+            const data = {
+                kurum: document.getElementById('i-kurum').value,
+                baslik: document.getElementById('i-baslik').value,
+                turu: document.getElementById('i-turu').value,
+                alani: document.getElementById('i-alani').value,
+                tematik: document.getElementById('i-tematik').value,
+                problem: document.getElementById('i-problem').value,
+                hipotez: document.getElementById('i-hipotez').value,
+                ozet: document.getElementById('i-ozet').value,
+                amac: document.getElementById('i-amac').value,
+                yontem: document.getElementById('i-yontem').value,
+                bulgular: document.getElementById('i-bulgular').value,
+                sonuc: document.getElementById('i-sonuc').value,
+                kaynaklar: document.getElementById('i-kaynaklar').value,
+                ekip: document.getElementById('i-ekip').value,
+                danisman: document.getElementById('i-danisman').value,
+                logoLeft: logoLeftBase64,
+                logoRight: logoRightBase64,
+                gorseller: gorsellerBase64
+            };
+
+            try {
+                const response = await fetch('/api/pdf-olustur', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) throw new Error("Sunucu hatası");
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "4006-poster.pdf";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } catch (error) {
+                alert("Hata: " + error.message);
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
