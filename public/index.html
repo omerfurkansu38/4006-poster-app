@@ -699,19 +699,52 @@
             activeField = element;
         }
 
+        // AKILLI GÖRSEL SIKIŞTIRMA FONKSİYONU
+        function compressImage(file, maxWidth, maxHeight, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxWidth) {
+                            height = Math.round(height * maxWidth / width);
+                            width = maxWidth;
+                        }
+                    } else {
+                        if (height > maxHeight) {
+                            width = Math.round(width * maxHeight / height);
+                            height = maxHeight;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', quality);
+                    callback(dataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
         function handleVisualsUpload(input) {
             const files = input.files;
             if (!files.length) return;
 
             for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    gorsellerBase64.push(e.target.result);
+                // Afişteki görselleri max 1200px'e küçültüp %70 kaliteyle sıkıştırır
+                compressImage(files[i], 1200, 1200, 0.7, function (compressedBase64) {
+                    gorsellerBase64.push(compressedBase64);
                     updateVisualsThumbnail();
                     update();
-                }
-                reader.readAsDataURL(file);
+                });
             }
         }
 
@@ -797,21 +830,21 @@
         function handleLogoUpload(input, side) {
             const file = input.files[0];
             if (file) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
+                // Logoları max 800px'e küçültüp %80 kaliteyle sıkıştırır
+                compressImage(file, 800, 800, 0.8, function (compressedBase64) {
                     if (side === 'left') {
-                        logoLeftBase64 = e.target.result;
+                        logoLeftBase64 = compressedBase64;
                         const img = document.getElementById('preview-logo-left');
                         img.src = logoLeftBase64;
                         img.style.display = 'block';
                     } else {
-                        logoRightBase64 = e.target.result;
+                        logoRightBase64 = compressedBase64;
                         const img = document.getElementById('preview-logo-right');
                         img.src = logoRightBase64;
                         img.style.display = 'block';
                     }
-                };
-                reader.readAsDataURL(file);
+                    update();
+                });
             }
         }
 
